@@ -22,18 +22,28 @@ public class Echiquier implements MethodesEchiquier {
 
     @Override
     public void debuter() {
+        for (int l = 2; l < HEIGHT - 3; l++) {
+            for (int c = 0; c < WIDTH; c++) {
+                this.jeu[l][c].setPiece(null);
+            }
+        }
         for (final Piece.Couleur couleur : Piece.Couleur.values()) {
             final int ligne = couleur == Piece.Couleur.NOIR ? 0 : (HEIGHT - 1);
-            this.jeu[couleur.ordinal()][0] = new Intersection(new Char("nt1", couleur));
-            this.jeu[couleur.ordinal()][1] = new Intersection(new Cavalier("nc1", couleur));
-            this.jeu[couleur.ordinal()][2] = new Intersection(new Elephant("ne1", couleur));
-            this.jeu[couleur.ordinal()][3] = new Intersection(new Mandarin("nm1", couleur));
-            this.jeu[couleur.ordinal()][4] = new Intersection(new Roi("nr", couleur));
-            this.jeu[couleur.ordinal()][5] = new Intersection(new Mandarin("nm2", couleur));
-            this.jeu[couleur.ordinal()][6] = new Intersection(new Elephant("ne2", couleur));
-            this.jeu[couleur.ordinal()][7] = new Intersection(new Cavalier("nc2", couleur));
-            this.jeu[couleur.ordinal()][8] = new Intersection(new Char("nt2", couleur));
+            this.jeu[ligne][0] = new Intersection(new Char(couleur.letter() + "t1", couleur));
+            this.jeu[ligne][1] = new Intersection(new Cavalier(couleur.letter() + "c1", couleur));
+            this.jeu[ligne][2] = new Intersection(new Elephant(couleur.letter() + "e1", couleur));
+            this.jeu[ligne][3] = new Intersection(new Mandarin(couleur.letter() + "m1", couleur));
+            this.jeu[ligne][4] = new Intersection(new Roi(couleur.letter() + "r", couleur));
+            this.jeu[ligne][5] = new Intersection(new Mandarin(couleur.letter() + "m2", couleur));
+            this.jeu[ligne][6] = new Intersection(new Elephant(couleur.letter() + "e2", couleur));
+            this.jeu[ligne][7] = new Intersection(new Cavalier(couleur.letter() + "c2", couleur));
+            this.jeu[ligne][8] = new Intersection(new Char(couleur.letter() + "t2", couleur));
+            for (int col = 0; col < WIDTH; col++) {
+                final int lignePion = couleur == Piece.Couleur.NOIR ? 1 : (HEIGHT - 2);
+                this.jeu[lignePion][col] = new Intersection(new Pion(couleur.letter() + "p" + col, couleur));
+            }
         }
+
     }
 
     @Override

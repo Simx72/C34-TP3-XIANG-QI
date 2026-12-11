@@ -13,7 +13,14 @@ public abstract class Piece {
     private String nom;
 
     public enum Couleur {
-        NOIR, ROUGE
+        NOIR, ROUGE;
+
+        String letter() {
+            return switch (this) {
+                case NOIR -> "n";
+                case ROUGE -> "r";
+            };
+        }
     }
 
     /**

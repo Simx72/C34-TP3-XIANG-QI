@@ -8,7 +8,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class FrameXiangQi extends JFrame {
-
     private JPanel contentPane;
     JPanel panelConteneur;
     JLabel labelImage, labelCouleur;
@@ -24,7 +23,7 @@ public class FrameXiangQi extends JFrame {
      */
     public static void main(String[] args) {
         try {
-            UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+//            UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
         } catch (Throwable e) {
             e.printStackTrace(System.err);
         }
@@ -126,6 +125,43 @@ public class FrameXiangQi extends JFrame {
 
     }
 
+    ImageIcon makeImageFromPiece(Piece piece) {
+        return switch (piece.getCouleur()) {
+            case NOIR -> switch (piece.getType()) {
+                case BOMBARDE -> new ImageIcon("icones/bombardeNoir.png");
+                case CAVALIER -> new ImageIcon("icones/cavalierNoir.png");
+                case CHAR -> new ImageIcon("icones/charNoir.png");
+                case ELEPHANT -> new ImageIcon("icones/elephantNoir.png");
+                case MANDARIN -> new ImageIcon("icones/mandarinNoir.png");
+                case PION -> new ImageIcon("icones/pionNoir.png");
+                case ROI -> new ImageIcon("icones/roiNoir.png");
+            };
+            case ROUGE -> switch (piece.getType()) {
+                case BOMBARDE -> new ImageIcon("icones/bombardeRouge.png");
+                case CAVALIER -> new ImageIcon("icones/cavalierRouge.png");
+                case CHAR -> new ImageIcon("icones/charRouge.png");
+                case ELEPHANT -> new ImageIcon("icones/elephantRouge.png");
+                case MANDARIN -> new ImageIcon("icones/mandarinRouge.png");
+                case PION -> new ImageIcon("icones/pionRouge.png");
+                case ROI -> new ImageIcon("icones/roiRouge.png");
+            };
+        };
+    }
+
+    void placeInitialBoard() {
+        echiquier.debuter();
+
+        for (int line = 0; line < Echiquier.HEIGHT; line++) {
+            for (int col = 0; col < Echiquier.WIDTH; col++) {
+                final Piece piece = echiquier.getIntersection(line, col).getPiece();
+                if (piece != null) {
+                    final ImageIcon image = makeImageFromPiece(piece);
+                    grille[line][col].setIcon(image);
+                }
+            }
+        }
+    }
+
     private class Ecouteur extends MouseAdapter {
         int ligneClic, colonneClic; // dernière ligne et dernière colonne cliquée
 
@@ -140,12 +176,9 @@ public class FrameXiangQi extends JFrame {
 
         @Override
         public void mouseReleased(MouseEvent e) {
-            // TODO Auto-generated method stub
-
             if (e.getSource() == boutonDebuter) {
                 //#1
-                ImageIcon myIcon = new ImageIcon("icones/bombardeNoir.png");
-                grille[0][0].setIcon(myIcon);
+                placeInitialBoard();
             } else if (e.getSource() == boutonRecommencer) {
                 //#2
                 reset();
