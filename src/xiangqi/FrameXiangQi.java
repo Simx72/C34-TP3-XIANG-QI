@@ -1,5 +1,7 @@
 package xiangqi;
 
+import org.jetbrains.annotations.NotNull;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
@@ -179,6 +181,66 @@ public class FrameXiangQi extends JFrame {
             placeInitialBoard();
         }
 
+        boolean turnOfRed = true;
+
+        /**
+         * Takes a piece and puts it on the tampon. It won't really remove the piece from the game
+         */
+        void setPieceTampon(Position position) {
+            Intersection inter = echiquier.getIntersection(position.getLigne(), position.getColonne());
+            if (inter.estOccupee()) {
+                pieceTampon = inter.getPiece();
+            }
+        }
+
+        void takeIcone(Position position) {
+            iconeTampon = (ImageIcon) grille[position.getLigne()][position.getColonne()].getIcon();
+            grille[position.getLigne()][position.getColonne()].setIcon(null);
+        }
+
+        boolean moveIsCorrect(Position depart, Position arrivee) {
+            return pieceTampon.estValide(depart, arrivee) && echiquier.cheminPossible(depart, arrivee) && echiquier.roisNePouvantPasEtreFaceAFace(depart, arrivee);
+        }
+
+        void removeDepart() {
+            Intersection inter = echiquier.getIntersection(depart.getLigne(), depart.getColonne());
+            if (inter.estOccupee()) {
+                inter.setPiece(null);
+            }
+        }
+
+        /**
+         * If a piece in the tampon, place it in the said position
+         */
+        void placePiece(Position position) {
+            if (pieceTampon != null) {
+                Intersection inter = echiquier.getIntersection(position.getLigne(), position.getColonne());
+                inter.setPiece(pieceTampon);
+                pieceTampon = null;
+            }
+        }
+
+        void placeIcone(Position position) {
+            if (iconeTampon != null) {
+                grille[position.getLigne()][position.getColonne()].setIcon(iconeTampon);
+                iconeTampon = null;
+            }
+        }
+
+        Piece pieceAt(Position position) {
+            Intersection inter = echiquier.getIntersection(position.getLigne(), position.getColonne());
+            if (inter.estOccupee()) {
+                return inter.getPiece();
+            } else {
+                return null;
+            }
+        }
+
+        boolean pieceIsInItsTurn(@NotNull Piece piece) {
+            Piece.Couleur couleur = piece.getCouleur();
+            return (turnOfRed && couleur == Piece.Couleur.ROUGE) || (!turnOfRed && couleur == Piece.Couleur.NOIR);
+        }
+
         @Override
         public void mouseReleased(MouseEvent e) {
             if (e.getSource() == boutonDebuter) {
@@ -203,26 +265,38 @@ public class FrameXiangQi extends JFrame {
                 // 1er cas : clique sur une intersection occupee , tampon vide : cas Depart
                 if (echiquier.getIntersection(ligneClic, colonneClic).estOccupee() && pieceTampon == null) {
                     depart = new Position(ligneClic, colonneClic);
-                    pieceTampon = echiquier.getIntersection(ligneClic, colonneClic).getPiece();
-                    iconeTampon = (ImageIcon) grille[ligneClic][colonneClic].getIcon();
-                    grille[ligneClic][colonneClic].setIcon(null);
+                    Piece pieceAtDepart = pieceAt(depart);
+                    assert pieceAtDepart != null;
+                    if (pieceIsInItsTurn(pieceAtDepart)) {
+                        setPieceTampon(depart);
+                        takeIcone(depart);
+                    }
                 }
                 // 2éme cas : clique sur une case vide ; tampon plein cas d'arrivee,
                 else if (!echiquier.getIntersection(ligneClic, colonneClic).estOccupee() && pieceTampon != null) {
                     arrivee = new Position(ligneClic, colonneClic);
-                    if (pieceTampon.estValide(depart, arrivee) && echiquier.cheminPossible(depart, arrivee) && echiquier.roisNePouvantPasEtreFaceAFace(depart, arrivee)) {
-                        echiquier.getIntersection(depart.getLigne(), depart.getColonne()).setPiece(null);
-                        echiquier.getIntersection(arrivee.getLigne(), arrivee.getColonne()).setPiece(pieceTampon);
-                        grille[arrivee.getLigne()][arrivee.getColonne()].setIcon(iconeTampon);
+                    if (moveIsCorrect(depart, arrivee)) {
+                        removeDepart();
+                        placePiece(arrivee);
+                        placeIcone(arrivee);
+                        turnOfRed = !turnOfRed;
                     } else {
-                        grille[depart.getLigne()][depart.getColonne()].setIcon(iconeTampon);
+                        pieceTampon = null;
+                        placeIcone(depart);
                     }
-                    pieceTampon = null;
-                    iconeTampon = null;
                 }
                 // 3éme cas : clique sur une case occupee et tampon plein : case d arrivee /capture ( peut-etre piece qui ne bouge pas )
-                else {
-
+                else if (echiquier.getIntersection(ligneClic, colonneClic).estOccupee() && pieceTampon != null) {
+                    arrivee = new Position(ligneClic, colonneClic);
+                    if (moveIsCorrect(depart, arrivee)) {
+                        removeDepart();
+                        placePiece(arrivee);
+                        placeIcone(arrivee);
+                        turnOfRed = !turnOfRed;
+                    } else {
+                        pieceTampon = null;
+                        placeIcone(depart);
+                    }
                 }
             }
         }
