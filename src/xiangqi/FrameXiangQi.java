@@ -1,6 +1,7 @@
 package xiangqi;
 
 import org.jetbrains.annotations.NotNull;
+import xiangqi.pieces.Bombarde;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -199,6 +200,20 @@ public class FrameXiangQi extends JFrame {
             updateLabelCouleur();
         }
 
+        JLabel makeLabelFromPiece(Piece piece) {
+            ImageIcon image = makeImageFromPiece(piece);
+            JLabel label = new JLabel("");
+            label.setIcon(image);
+            return label;
+        }
+
+        void addToCorrespondingPanel(Piece piece) {
+            final JLabel label = makeLabelFromPiece(piece);
+            switch (piece.getCouleur()) {
+                case ROUGE -> panelRouges.add(label);
+                case NOIR -> panelNoirs.add(label);
+            }
+        }
 
         /**
          * Takes a piece and puts it on the tampon. It won't really remove the piece from the game
@@ -307,6 +322,8 @@ public class FrameXiangQi extends JFrame {
                     arrivee = new Position(ligneClic, colonneClic);
                     if (moveIsCorrect(depart, arrivee)) {
                         removeDepart();
+                        final Piece capturedPiece = pieceAt(arrivee);
+                        addToCorrespondingPanel(capturedPiece);
                         placePiece(arrivee);
                         placeIcone(arrivee);
                         turnOfRed = !turnOfRed;
