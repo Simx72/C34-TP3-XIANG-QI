@@ -130,6 +130,14 @@ public class FrameXiangQi extends JFrame {
 
     }
 
+    void showFinDePartieMessage(Piece.Couleur gagnant) {
+
+        JOptionPane.showMessageDialog(this, "Fin de la partie. Les " + switch (gagnant) {
+            case ROUGE -> "rouges";
+            case NOIR -> "noirs";
+        } + " on gagné.");
+    }
+
     ImageIcon makeImageFromPiece(Piece piece) {
         return switch (piece.getCouleur()) {
             case NOIR -> switch (piece.getType()) {
@@ -192,10 +200,16 @@ public class FrameXiangQi extends JFrame {
             }
         }
 
+        boolean finDeLaPartie = false;
+
         public void reset() {
             echiquier = new Echiquier();
             pieceTampon = null;
             iconeTampon = null;
+            panelNoirs.removeAll();
+            panelRouges.removeAll();
+            finDeLaPartie = false;
+            turnOfRed = true;
             placeInitialBoard();
             updateLabelCouleur();
         }
@@ -231,7 +245,11 @@ public class FrameXiangQi extends JFrame {
         }
 
         boolean moveIsCorrect(@NotNull Position depart, @NotNull Position arrivee) {
-            return pieceTampon.estValide(depart, arrivee) && echiquier.cheminPossible(depart, arrivee) && echiquier.roisNePouvantPasEtreFaceAFace(depart, arrivee);
+            return moveIsAlmostCorrect(depart, arrivee) && echiquier.roisNePouvantPasEtreFaceAFace(depart, arrivee);
+        }
+
+        boolean moveIsAlmostCorrect(@NotNull Position depart, @NotNull Position arrivee) {
+            return pieceTampon.estValide(depart, arrivee) && echiquier.cheminPossible(depart, arrivee);
         }
 
         void removeDepart() {
@@ -281,7 +299,7 @@ public class FrameXiangQi extends JFrame {
             } else if (e.getSource() == boutonRecommencer) {
                 //#2
                 reset();
-            } else // il s'agit d'un label / intersection
+            } else if (!finDeLaPartie) // il s'agit d'un label / intersection
             {
                 //trouver lequel
                 for (int i = 0; i < 10; i++) {
@@ -320,13 +338,19 @@ public class FrameXiangQi extends JFrame {
                 // 3éme cas : clique sur une case occupee et tampon plein : case d arrivee /capture ( peut-etre piece qui ne bouge pas )
                 else if (echiquier.getIntersection(ligneClic, colonneClic).estOccupee() && pieceTampon != null) {
                     arrivee = new Position(ligneClic, colonneClic);
-                    if (moveIsCorrect(depart, arrivee)) {
+                    final Piece capturedPiece = pieceAt(arrivee);
+                    assert capturedPiece != null;
+                    final boolean isMoveCorrect = capturedPiece.getType() == Piece.Type.ROI ? moveIsAlmostCorrect(depart, arrivee) : moveIsCorrect(depart, arrivee);
+                    if (isMoveCorrect) {
                         removeDepart();
-                        final Piece capturedPiece = pieceAt(arrivee);
                         addToCorrespondingPanel(capturedPiece);
                         placePiece(arrivee);
                         placeIcone(arrivee);
                         turnOfRed = !turnOfRed;
+                        if (capturedPiece.getType() == Piece.Type.ROI) {
+                            showFinDePartieMessage(capturedPiece.getCouleur() == Piece.Couleur.NOIR ? Piece.Couleur.ROUGE : Piece.Couleur.NOIR);
+                            finDeLaPartie = true;
+                        }
                     } else {
                         pieceTampon = null;
                         placeIcone(depart);
