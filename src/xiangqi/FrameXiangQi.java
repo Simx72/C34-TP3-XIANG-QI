@@ -73,6 +73,7 @@ public class FrameXiangQi extends JFrame {
 
         panelNoirs = new JPanel();
         panelNoirs.setBackground(UIManager.getColor("CheckBox.darkShadow"));
+        panelNoirs.setBackground(new Color(54, 54, 54));
         panelNoirs.setBorder(new LineBorder(new Color(0, 0, 0), 1, true));
         panelNoirs.setBounds(772, 77, 68, 751);
         contentPane.add(panelNoirs);
@@ -125,6 +126,7 @@ public class FrameXiangQi extends JFrame {
         boutonDebuter.addMouseListener(ec);
         boutonRecommencer.addMouseListener(ec);
 
+
     }
 
     ImageIcon makeImageFromPiece(Piece piece) {
@@ -150,9 +152,7 @@ public class FrameXiangQi extends JFrame {
         };
     }
 
-    void placeInitialBoard() {
-        echiquier.debuter();
-
+    void makeUiMatchEchiquier() {
         for (int line = 0; line < Echiquier.HEIGHT; line++) {
             for (int col = 0; col < Echiquier.WIDTH; col++) {
                 final Piece piece = echiquier.getIntersection(line, col).getPiece();
@@ -166,6 +166,12 @@ public class FrameXiangQi extends JFrame {
         }
     }
 
+    void placeInitialBoard() {
+        echiquier.debuter();
+        makeUiMatchEchiquier();
+    }
+
+
     private class Ecouteur extends MouseAdapter {
         int ligneClic, colonneClic; // dernière ligne et dernière colonne cliquée
 
@@ -174,31 +180,42 @@ public class FrameXiangQi extends JFrame {
         Position depart, arrivee;
         String couleurControle; //valeur rouge ou noir
 
+
+        boolean turnOfRed = true;
+
+        void updateLabelCouleur() {
+            if (turnOfRed) {
+                labelCouleur.setText("Tour des rouges");
+            } else {
+                labelCouleur.setText("Tour des noirs");
+            }
+        }
+
         public void reset() {
             echiquier = new Echiquier();
             pieceTampon = null;
             iconeTampon = null;
             placeInitialBoard();
+            updateLabelCouleur();
         }
 
-        boolean turnOfRed = true;
 
         /**
          * Takes a piece and puts it on the tampon. It won't really remove the piece from the game
          */
-        void setPieceTampon(Position position) {
+        void setPieceTampon(@NotNull Position position) {
             Intersection inter = echiquier.getIntersection(position.getLigne(), position.getColonne());
             if (inter.estOccupee()) {
                 pieceTampon = inter.getPiece();
             }
         }
 
-        void takeIcone(Position position) {
+        void takeIcone(@NotNull Position position) {
             iconeTampon = (ImageIcon) grille[position.getLigne()][position.getColonne()].getIcon();
             grille[position.getLigne()][position.getColonne()].setIcon(null);
         }
 
-        boolean moveIsCorrect(Position depart, Position arrivee) {
+        boolean moveIsCorrect(@NotNull Position depart, @NotNull Position arrivee) {
             return pieceTampon.estValide(depart, arrivee) && echiquier.cheminPossible(depart, arrivee) && echiquier.roisNePouvantPasEtreFaceAFace(depart, arrivee);
         }
 
@@ -212,7 +229,7 @@ public class FrameXiangQi extends JFrame {
         /**
          * If a piece in the tampon, place it in the said position
          */
-        void placePiece(Position position) {
+        void placePiece(@NotNull Position position) {
             if (pieceTampon != null) {
                 Intersection inter = echiquier.getIntersection(position.getLigne(), position.getColonne());
                 inter.setPiece(pieceTampon);
@@ -220,14 +237,14 @@ public class FrameXiangQi extends JFrame {
             }
         }
 
-        void placeIcone(Position position) {
+        void placeIcone(@NotNull Position position) {
             if (iconeTampon != null) {
                 grille[position.getLigne()][position.getColonne()].setIcon(iconeTampon);
                 iconeTampon = null;
             }
         }
 
-        Piece pieceAt(Position position) {
+        Piece pieceAt(@NotNull Position position) {
             Intersection inter = echiquier.getIntersection(position.getLigne(), position.getColonne());
             if (inter.estOccupee()) {
                 return inter.getPiece();
@@ -261,7 +278,7 @@ public class FrameXiangQi extends JFrame {
                     }
                 }
                 System.out.println("Clicked l" + ligneClic + " c" + colonneClic);
-                //#3
+                // #3
                 // 1er cas : clique sur une intersection occupee , tampon vide : cas Depart
                 if (echiquier.getIntersection(ligneClic, colonneClic).estOccupee() && pieceTampon == null) {
                     depart = new Position(ligneClic, colonneClic);
@@ -298,6 +315,9 @@ public class FrameXiangQi extends JFrame {
                         placeIcone(depart);
                     }
                 }
+
+                updateLabelCouleur();
+
             }
         }
 

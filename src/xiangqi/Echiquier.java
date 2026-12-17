@@ -38,9 +38,17 @@ public class Echiquier implements MethodesEchiquier {
             this.jeu[ligne][6] = new Intersection(new Elephant(couleur.letter() + "e2", couleur));
             this.jeu[ligne][7] = new Intersection(new Cavalier(couleur.letter() + "c2", couleur));
             this.jeu[ligne][8] = new Intersection(new Char(couleur.letter() + "t2", couleur));
-            for (int col = 0; col < WIDTH; col++) {
-                final int lignePion = couleur == Piece.Couleur.NOIR ? 1 : (HEIGHT - 2);
-                this.jeu[lignePion][col] = new Intersection(new Pion(couleur.letter() + "p" + col, couleur));
+            for (int col = 0; col < WIDTH; col += 1) {
+                if (Math.abs((WIDTH / 2) - col) == 3) {
+                    final int BOMBARDE_ROW = 2;
+                    final int ligneBombarde = couleur == Piece.Couleur.NOIR ? BOMBARDE_ROW : (HEIGHT - BOMBARDE_ROW - 1);
+                    this.jeu[ligneBombarde][col] = new Intersection(new Bombarde(couleur.letter() + "b" + col, couleur));
+                }
+                if (col % 2 == 0) {
+                    final int PION_ROW = 3;
+                    final int lignePion = couleur == Piece.Couleur.NOIR ? PION_ROW : (HEIGHT - PION_ROW - 1);
+                    this.jeu[lignePion][col] = new Intersection(new Pion(couleur.letter() + "p" + col, couleur));
+                }
             }
         }
 
