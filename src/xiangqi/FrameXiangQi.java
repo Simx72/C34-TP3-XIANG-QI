@@ -251,6 +251,9 @@ public class FrameXiangQi extends JFrame {
         }
 
         boolean moveIsAlmostCorrect(@NotNull Position depart, @NotNull Position arrivee) {
+            if (depart.equals(arrivee)) {
+                return false;
+            }
             return pieceTampon.estValide(depart, arrivee) && echiquier.cheminPossible(depart, arrivee);
         }
 
