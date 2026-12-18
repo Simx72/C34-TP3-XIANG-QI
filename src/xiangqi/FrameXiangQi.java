@@ -223,10 +223,12 @@ public class FrameXiangQi extends JFrame {
 
         void addToCorrespondingPanel(Piece piece) {
             final JLabel label = makeLabelFromPiece(piece);
-            switch (piece.getCouleur()) {
-                case ROUGE -> panelRouges.add(label);
-                case NOIR -> panelNoirs.add(label);
-            }
+            final JPanel panel = switch (piece.getCouleur()) {
+                case ROUGE -> panelRouges;
+                case NOIR -> panelNoirs;
+            };
+            panel.add(label);
+            panel.updateUI();
         }
 
         /**
