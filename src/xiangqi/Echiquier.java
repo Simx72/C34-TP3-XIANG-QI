@@ -95,7 +95,12 @@ public class Echiquier implements MethodesEchiquier {
     private boolean arriveeHasDifferentColorThanDepart(Position depart, Position arrivee) {
         Intersection departIntersection = getIntersection(depart.getLigne(), depart.getColonne());
         Intersection arriveeIntersection = getIntersection(arrivee.getLigne(), arrivee.getColonne());
-        return arriveeIntersection.getPiece().getCouleur() != departIntersection.getPiece().getCouleur();
+        final Piece arriveePiece = arriveeIntersection.getPiece();
+        if (arriveePiece == null) {
+            return false;
+        } else {
+            return arriveeIntersection.getPiece().getCouleur() != departIntersection.getPiece().getCouleur();
+        }
     }
 
     private boolean cheminPossibleCavalier(Position depart, Position arrivee) {
